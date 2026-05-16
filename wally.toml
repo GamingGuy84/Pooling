@@ -1,0 +1,12 @@
+[package]
+name = "gamingguy84/objectpool"
+version = "0.0.1"
+description = "A high-performance generic object pooling module for Roblox Instances written in strict Luau."
+license = "MIT"
+authors = ["GamingGuy84"]
+registry = "https://github.com/UpliftGames/wally-index"
+realm = "shared"
+exclude = ["**"]
+include = ["lib", "lib/*", "default.project.json", "LICENSE", "wally.toml", "README.md"]
+
+[dependencies]
