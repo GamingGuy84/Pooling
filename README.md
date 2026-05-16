@@ -1,47 +1,41 @@
-ObjectPool
+# ObjectPool
 
 A high-performance generic object pooling module for Roblox Instances written in strict Luau.
 
 Designed for systems that frequently create and destroy Instances such as:
 
-Bullets
-Particle effects
-NPCs
-Sound emitters
-UI elements
-Trails and beams
-Temporary gameplay objects
+- Bullets
+- Particle effects
+- NPCs
+- Sound emitters
+- UI elements
+- Trails and beams
+- Temporary gameplay objects
 
 The module minimizes allocation pressure and garbage collection overhead by reusing cloned Instances instead of repeatedly allocating new ones.
 
 Features
-Strict Luau support (--!strict)
-Generic typing
-Explicit self parameters (no colon syntax)
-Dynamic pool expansion
-Prewarming support
-Acquire / Release lifecycle
-Bulk release support
-Destroy support
-Optional reset callbacks
-Defensive validation
-Low allocation overhead
-Automatic transient state reset
-Installation
+- Strict Luau support (`--!strict`)
+- Generic typing
+- Explicit self parameters (no colon syntax)
+- Dynamic pool expansion
+- Prewarming support
+- Acquire / Release lifecycle
+- Bulk release support
+- Destroy support
+- Optional reset callbacks
+- Defensive validation
+- Low allocation overhead
+- Automatic transient state reset
+  
+## Installation
 
-Place ObjectPool.lua somewhere accessible, such as:
+Place `Notwork` in an accessible location (e.g. `ReplicatedStorage`)
 
-ReplicatedStorage
-└── Packages
-    └── ObjectPool.lua
+Require it normally via `require`
 
-Require it normally:
-
-local ObjectPool = require(ReplicatedStorage.Packages.ObjectPool)
-Basic Usage
-Creating a Pool
-local ObjectPool = require(ReplicatedStorage.Packages.ObjectPool)
-
+Example:
+``` lua
 local bulletTemplate = ReplicatedStorage.Assets.Bullet
 
 local bulletPool = ObjectPool.new(
@@ -49,154 +43,145 @@ local bulletPool = ObjectPool.new(
 	100, -- initial size
 	25   -- expansion size
 )
-Acquiring Objects
-local bullet = ObjectPool.Acquire(
-	bulletPool,
-	workspace.Projectiles
-)
+```
 
-bullet.CFrame = muzzle.CFrame
-bullet.AssemblyLinearVelocity = muzzle.CFrame.LookVector * 300
+## API
 
-If the pool is empty, it automatically expands.
-
-Releasing Objects
-ObjectPool.Release(bulletPool, bullet)
-
-Released instances are automatically reset and returned to the available pool.
-
-Releasing All Active Objects
-ObjectPool.ReleaseAll(bulletPool)
-
-Useful during:
-
-Round resets
-Match cleanup
-Scene transitions
-Shutdown logic
-Destroying the Pool
-ObjectPool.Destroy(bulletPool)
-
-This destroys all managed Instances and permanently invalidates the pool.
-
-After destruction, the pool cannot be used again.
-
-API
-ObjectPool.new
+`ObjectPool.new`
 
 Creates a new pool.
 
+``` lua
 ObjectPool.new(
 	template: T,
 	initialSize: number?,
 	expandSize: number?,
 	reset: ((instance: T) -> ())?
 ): Pool<T>
-Parameters
-Name	Description
-template	Instance used for cloning
-initialSize	Number of instances to preallocate
-expandSize	Number of instances created during auto-expansion
-reset	Optional callback invoked during release
-ObjectPool.Acquire
+```
+
+`ObjectPool.Acquire`
 
 Acquires an Instance from the pool.
 
+``` lua
 ObjectPool.Acquire(
 	self: Pool<T>,
 	parent: Instance?
 ): T
-Parameters
-Name	Description
-parent	Optional parent assigned on acquire
-Behavior
-Expands automatically if empty
-Marks object as in use
-Assigns parent if provided
-ObjectPool.Release
+```
+
+`ObjectPool.Release`
 
 Returns an Instance to the pool.
 
+``` lua
 ObjectPool.Release(
 	self: Pool<T>,
 	instance: T
 )
-Validation
+```
 
 The module throws errors for:
 
-Releasing foreign instances
-Double releasing
-Using a destroyed pool
-ObjectPool.ReleaseAll
+- Releasing foreign instances
+- Double releasing
+- Using a destroyed pool
+
+`ObjectPool.ReleaseAll`
 
 Releases every active object.
 
+``` lua
 ObjectPool.ReleaseAll(
 	self: Pool<T>
 )
-ObjectPool.Prewarm
+```
+
+`ObjectPool.Prewarm`
 
 Adds additional preallocated Instances.
 
+``` lua
 ObjectPool.Prewarm(
 	self: Pool<T>,
 	amount: number
 )
-ObjectPool.Expand
+```
+
+`ObjectPool.Expand`
 
 Manually expands the pool.
 
+``` lua
 ObjectPool.Expand(
 	self: Pool<T>,
 	amount: number?
 )
+```
 
 If no amount is specified, ExpandSize is used.
 
-ObjectPool.Destroy
+`ObjectPool.Destroy`
 
 Destroys the pool and all managed Instances.
 
+``` lua
 ObjectPool.Destroy(
 	self: Pool<T>
 )
-ObjectPool.GetAvailableCount
+```
+
+`ObjectPool.GetAvailableCount`
 
 Returns available pooled objects.
 
+``` lua
 ObjectPool.GetAvailableCount(
 	self: Pool<T>
 ): number
-ObjectPool.GetInUseCount
+```
+
+`ObjectPool.GetInUseCount`
 
 Returns currently active objects.
 
+``` lua
 ObjectPool.GetInUseCount(
 	self: Pool<T>
 ): number
+```
+
 Automatic Reset Behavior
 
 The module automatically resets common transient state when objects are released.
 
-BasePart
-AssemblyLinearVelocity = Vector3.zero
-AssemblyAngularVelocity = Vector3.zero
-Anchored = false
-Parent = nil
-ParticleEmitter
-Enabled = false
-Trail
-Enabled = false
-Beam
-Enabled = false
-Sound
-Playing = false
-TimePosition = 0
-Custom Reset Logic
+BasePart properties:
+- AssemblyLinearVelocity = Vector3.zero
+- AssemblyAngularVelocity = Vector3.zero
+- Anchored = false
+- Parent = nil
+  
+ParticleEmitter properties:
+
+- Enabled = false
+  
+Trail properties:
+- Enabled = false
+  
+Beam properties:
+
+- Enabled = false
+  
+Sound properties:
+- Playing = false
+- TimePosition = 0
+  
+## Custom Reset Logic
 
 You may provide a custom reset callback.
 
+``` lua
 local function resetBullet(bullet)
 	bullet.Transparency = 0
 	bullet.Color = Color3.new(1, 1, 1)
@@ -208,18 +193,22 @@ local bulletPool = ObjectPool.new(
 	25,
 	resetBullet
 )
+```
 
 The custom reset callback executes after built-in transient reset behavior.
 
-Type Support
+## Type Support
 
 The module is fully generic.
 
+``` lua
 local pool: ObjectPool.Pool<BasePart>
+```
 
 Works with any Roblox Instance subtype.
 
 Example: Bullet System
+``` lua
 local ObjectPool = require(ReplicatedStorage.Packages.ObjectPool)
 
 local bulletTemplate = ReplicatedStorage.Assets.Bullet
@@ -244,48 +233,63 @@ local function fireBullet(origin: CFrame)
 		ObjectPool.Release(bulletPool, bullet)
 	end)
 end
-Performance Notes
+```
+
+## Performance Notes
 
 Object pooling significantly reduces:
 
-Instance allocation spikes
-Garbage collection pauses
-Physics initialization overhead
-Replication churn
+- Instance allocation spikes
+- Garbage collection pauses
+- Physics initialization overhead
+- Replication churn
 
 Best suited for:
 
-High-frequency spawning systems
-Fast projectiles
-Visual effects
-Temporary gameplay entities
-Best Practices
-Prewarm Large Systems
+- High-frequency spawning systems
+- Fast projectiles
+- Visual effects
+- Temporary gameplay entities
+  
+### Best Practices
+- Prewarm Large Systems
+
+``` lua
 ObjectPool.Prewarm(pool, 500)
+```
 
 Avoid runtime allocation spikes during gameplay.
 
-Always Release
+- Always Release
 
 Every acquired object should eventually be released.
 
 Bad:
 
+``` lua
 local bullet = ObjectPool.Acquire(pool)
+```
 
 Good:
 
+``` lua
 local bullet = ObjectPool.Acquire(pool)
 
 ObjectPool.Release(pool, bullet)
-Avoid Manual Destruction
+```
+
+- Avoid Manual Destruction
 
 Do not manually destroy pooled objects.
 
 Bad:
 
+``` lua
 bullet:Destroy()
+```
 
 Good:
 
+``` lua
 ObjectPool.Release(pool, bullet)
+```
