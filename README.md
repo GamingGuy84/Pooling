@@ -30,7 +30,7 @@ Features
   
 ## Installation
 
-Place `Notwork` in an accessible location (e.g. `ReplicatedStorage`)
+Place `ObjectPool` in an accessible location (e.g. `ReplicatedStorage`)
 
 Require it normally via `require`
 
